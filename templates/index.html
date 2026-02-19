@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cognitive SOC Dashboard</title>
+    <style>
+        body {
+            font-family: "Segoe UI", Arial;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background: white;
+            padding: 20px 40px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        h1 {
+            margin: 0;
+            color: #2c3e50;
+        }
+
+        .container {
+            padding: 40px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        input, select, button {
+            padding: 8px;
+            width: 100%;
+            margin-top: 5px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background: #4F81BD;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #3b6ea5;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .monitor { background: #d4edda; color: #155724; }
+        .escalate { background: #fff3cd; color: #856404; }
+        .auto { background: #f8d7da; color: #721c24; }
+
+        img {
+            max-width: 100%;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Graph-Augmented Cognitive SOC Engine</h1>
+</header>
+
+<div class="container">
+
+    <div class="card">
+        <h3>Submit Security Event</h3>
+        <form method="post" action="/analyze">
+            User <input name="user" required>
+            Host <input name="host" required>
+            IP <input name="ip" required>
+            Severity (0-1) <input name="severity" required>
+            Behavior Sequence <input name="behavior" required>
+            Privilege Escalation
+            <select name="priv">
+                <option value="no">No</option>
+                <option value="yes">Yes</option>
+            </select>
+            <button type="submit">Analyze Incident</button>
+        </form>
+    </div>
+
+    {% if decision is defined %}
+
+    <div class="card">
+        <h3>Incident Intelligence</h3>
+
+        <div class="grid">
+            <div>Anomaly Score<br><b>{{ anomaly }}</b></div>
+            <div>Graph Risk<br><b>{{ graph }}</b></div>
+            <div>Posterior Probability<br><b>{{ fidelity }}</b></div>
+            <div>Confidence<br><b>{{ confidence }}</b></div>
+            <div>Attack Stage<br><b>{{ stage }}</b></div>
+            <div>Chain Depth<br><b>{{ chain_depth }}</b></div>
+        </div>
+
+        <br>
+
+        {% if decision == "AUTO-CONTAIN" %}
+            <span class="badge auto">{{ decision }}</span>
+        {% elif decision == "ESCALATE" %}
+            <span class="badge escalate">{{ decision }}</span>
+        {% else %}
+            <span class="badge monitor">{{ decision }}</span>
+        {% endif %}
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <h3>Attack Graph</h3>
+            <img src="/static/graph.png">
+        </div>
+
+        <div class="card">
+            <h3>Risk Breakdown</h3>
+            <img src="/static/risk.png">
+        </div>
+
+        <div class="card">
+            <h3>Risk Evolution</h3>
+            <img src="/static/trend.png">
+        </div>
+    </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>
